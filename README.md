@@ -1,75 +1,41 @@
-# caddy-cloudflare
+# Caddy Cloudflare
 
-Image Docker [Caddy](https://caddyserver.com/) compilée avec le module
-[`caddy-dns/cloudflare`](https://github.com/caddy-dns/cloudflare), pour résoudre
-le challenge ACME **DNS-01** via l'API Cloudflare (certificats wildcard, domaines
-sans exposition des ports 80/443).
+A container image that adds the [Cloudflare DNS module](https://github.com/caddy-dns/cloudflare) to [Caddy](https://caddyserver.com/) for ACME DNS-01 validation and wildcard certificates.
 
-- **Image** : `williamboglietti/caddy-cloudflare` (Docker Hub) et `ghcr.io/williamboglietti/caddy-cloudflare` (GHCR)
-- **Architectures** : `linux/amd64`, `linux/arm64`
-- **Tags** : `latest`, plus la version Caddy (`<version>`, `<major>.<minor>`, `<major>`)
+[Lire en français](README.fr.md)
 
-## Mises à jour
+**Status:** Maintained by TWT Cloud. Community build for Linux on `amd64` and `arm64`.
 
-Le workflow GitHub Actions vérifie toutes les six heures la dernière release
-stable de Caddy et la dernière version du module DNS Cloudflare. Il compile un
-binaire Caddy personnalisé avec `xcaddy`, car l'image officielle Caddy ne
-contient pas le module Cloudflare. La version du binaire à compiler est
-indépendante des images officielles `builder` et `runtime` utilisées comme bases.
-Si une image officielle correspondant à une nouvelle release tarde à paraître,
-le workflow compile quand même cette release en utilisant la paire officielle
-`builder`/`runtime` la plus récente disponible. Les digests de ces bases sont
-épinglés et surveillés.
+## Quick start
 
-Avant publication, le workflow vérifie les versions du binaire et du module et
-valide un Caddyfile. Sur les deux architectures, Trivy bloque toute vulnérabilité
-HIGH/CRITICAL, avec ou sans correctif, et signale les MEDIUM/LOW sans bloquer.
-Un scan quotidien indépendant contrôle également les images `latest` déjà
-publiées sur Docker Hub et GHCR, avec résultats dans les résumés et rapports
-GitHub Actions. Le détail des déclenchements, des fallbacks, du marqueur de
-publication et des opérations de maintenance est dans le
-[guide de maintenance](docs/MAINTENANCE.md).
+You need Docker with Compose, a domain managed in Cloudflare DNS, and a Cloudflare API token scoped to that zone with `Zone → Zone → Read` and `Zone → DNS → Edit`. In a working directory, create an `.env` file with `CF_API_TOKEN` set to your token. Keep that file out of Git.
 
-## Token Cloudflare
-
-Crée un **API Token** Cloudflare (pas la Global API Key) avec la permission
-`Zone / DNS / Edit` sur la ou les zones concernées, puis expose-le via la
-variable d'environnement `CF_API_TOKEN`.
-
-## Caddyfile
+Create a `Caddyfile`, replacing `example.com` with your domain:
 
 ```caddyfile
 example.com {
-    tls {
-        dns cloudflare {env.CF_API_TOKEN}
-    }
-    respond "Hello from Caddy + Cloudflare"
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+	respond "Hello from Caddy"
 }
 ```
 
-Pour un wildcard :
+To request a wildcard certificate, use `*.example.com` as the site address. DNS-01 verifies domain control through DNS. Keep the published ports you need to serve traffic.
 
-```caddyfile
-*.example.com {
-    tls {
-        dns cloudflare {env.CF_API_TOKEN}
-    }
-}
-```
-
-## docker-compose.yml
+Create `compose.yaml` in the same directory:
 
 ```yaml
 services:
   caddy:
-    image: williamboglietti/caddy-cloudflare:latest
+    image: docker.io/williamboglietti/caddy-cloudflare:latest
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     environment:
-      CF_API_TOKEN: ${CF_API_TOKEN}
+      CF_API_TOKEN: ${CF_API_TOKEN:?Set CF_API_TOKEN in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -80,16 +46,30 @@ volumes:
   caddy_config:
 ```
 
-> Garde le volume `caddy_data` persistant : il contient les certificats et les
-> clés de compte ACME. Le perdre force une réémission des certificats.
-
-## Vérifier que le module est présent
-
 ```sh
-docker run --rm williamboglietti/caddy-cloudflare:latest caddy list-modules | grep cloudflare
-# -> dns.providers.cloudflare
+docker compose up -d
+docker compose exec caddy caddy list-modules | grep -Fx dns.providers.cloudflare
 ```
 
-## Licence
+Keep the `caddy_data` volume. It stores certificates and ACME account keys.
 
-[MIT](LICENSE)
+## Images and versions
+
+| Registry | Image |
+| --- | --- |
+| [Docker Hub](https://hub.docker.com/r/williamboglietti/caddy-cloudflare) | `docker.io/williamboglietti/caddy-cloudflare` |
+| [GitHub Container Registry](https://github.com/users/williamboglietti/packages/container/package/caddy-cloudflare) | `ghcr.io/williamboglietti/caddy-cloudflare` |
+
+Use `latest` to follow the published Caddy release, a version tag such as `2.11.9` to choose a Caddy version, or an image digest to pin an exact build. Both registries publish images for `linux/amd64` and `linux/arm64`.
+
+## Maintenance
+
+GitHub Actions checks for updates to Caddy and the Cloudflare module every six hours. The build verifies the binary, module and a Caddyfile on both architectures. Trivy blocks publication on high or critical findings and scans both registries' published `latest` images daily. The [maintenance guide in French](docs/MAINTENANCE.md) details version selection, build provenance and release procedures.
+
+## Support and contributions
+
+Use [GitHub Issues](https://github.com/TWTCloud/caddy-cloudflare/issues) for bugs in the image or its documentation. See [Contributing](CONTRIBUTING.md) for local checks and the [security policy](SECURITY.md) to report a vulnerability privately.
+
+## Licenses
+
+This repository's packaging and documentation use the [MIT license](LICENSE). Caddy, its Cloudflare module, and the runtime components retain their own licenses. See the [third-party notice](NOTICE.md).
