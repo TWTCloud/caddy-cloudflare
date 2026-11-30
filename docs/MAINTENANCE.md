@@ -165,7 +165,7 @@ source de vérité pour les versions courantes.
   `sha256:369218c81ca6d6af249981221b3a5c764d886dd5b058f51d144066de13f2418d`.
 - L'image personnalisée `2.11.6` a été publiée pour amd64 et arm64 sur Docker
   Hub et GHCR après réussite des contrôles.
-- Exécution réussie : [GitHub Actions run 37008993269](https://github.com/williamboglietti/caddy-cloudflare/actions/runs/37008993269).
+- Exécution réussie : [GitHub Actions run 37008993269](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/37008993269).
 - Le marqueur correspondant est
   `auto-caddy-2.11.6-cloudflare-v0.2.4-base-2.11.4-0c994536bddb-369218c81ca6`.
 
