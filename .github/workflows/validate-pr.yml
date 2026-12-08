@@ -1,0 +1,293 @@
+name: PR validation
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caddy-cloudflare-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check documentation and classify changes
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # After this workflow has landed, use the base branch's policy, so a
+          # PR cannot weaken the classifier and label its own changes as docs.
+          if git cat-file -e "$BASE_SHA:scripts/classify_changes.py" 2>/dev/null; then
+            git show "$BASE_SHA:scripts/classify_changes.py" > "$RUNNER_TEMP/classify_changes.py"
+            python3 "$RUNNER_TEMP/classify_changes.py"
+          else
+            python3 scripts/classify_changes.py
+          fi
+
+  quality:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test CI helpers
+        run: python3 -m unittest discover -s tests -v
+      - name: Check workflow syntax
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9
+
+  prepare:
+    needs: classify
+    if: needs.classify.outputs.scope == 'full'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      caddy: ${{ steps.version.outputs.caddy }}
+      caddy_base: ${{ steps.version.outputs.caddy_base }}
+      cloudflare_dns: ${{ steps.version.outputs.cloudflare_dns }}
+      builder_digest: ${{ steps.version.outputs.builder_digest }}
+      runtime_digest: ${{ steps.version.outputs.runtime_digest }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # La version du binaire suit toujours la dernière release stable de Caddy.
+      # Les images officielles disponibles servent de builder et de runtime;
+      # xcaddy compile la version officielle même si son tag Docker tarde.
+      - name: Resolve Caddy and Cloudflare versions
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Évite le quota anonyme partagé par les runners GitHub Actions.
+          releases="$(curl -fsSL --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            'https://api.github.com/repos/caddyserver/caddy/releases?per_page=100')"
+          release_versions="$(jq -r '.[] | select(.draft == false and .prerelease == false) | .tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")) | sub("^v"; "")' <<< "$releases")"
+          latest_release="$(sed -n '1p' <<< "$release_versions")"
+
+          caddy="$latest_release"
+
+          if [[ -z "$caddy" ]]; then
+            echo "Aucune release stable de Caddy n'a été trouvée." >&2
+            exit 1
+          fi
+
+          # Le builder/runtime officiel le plus récent reste une base valable
+          # pendant le délai de publication de la nouvelle image officielle.
+          caddy_base=""
+          while IFS= read -r candidate; do
+            runtime_status="$(curl --max-time 20 -sS -o /dev/null -w '%{http_code}' "https://hub.docker.com/v2/repositories/library/caddy/tags/${candidate}")"
+            builder_status="$(curl --max-time 20 -sS -o /dev/null -w '%{http_code}' "https://hub.docker.com/v2/repositories/library/caddy/tags/${candidate}-builder")"
+            if [[ "$runtime_status" == "200" && "$builder_status" == "200" ]]; then
+              caddy_base="$candidate"
+              runtime_info="$(curl -fsSL --retry 3 "https://hub.docker.com/v2/repositories/library/caddy/tags/${candidate}")"
+              builder_info="$(curl -fsSL --retry 3 "https://hub.docker.com/v2/repositories/library/caddy/tags/${candidate}-builder")"
+              runtime_digest="$(jq -r '.digest // empty' <<< "$runtime_info")"
+              builder_digest="$(jq -r '.digest // empty' <<< "$builder_info")"
+              break
+            fi
+          done <<< "$release_versions"
+          if [[ -z "$caddy_base" || ! "$runtime_digest" =~ ^sha256:[0-9a-f]{64}$ || ! "$builder_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Impossible de trouver les images officielles Caddy builder/runtime et leurs digests." >&2
+            exit 1
+          fi
+          if [[ "$caddy" != "$caddy_base" ]]; then
+            echo "Caddy ${caddy} sera compilé depuis sa release officielle avec le builder officiel ${caddy_base}; l'image runtime officielle ${caddy_base} servira de base."
+          fi
+
+          cloudflare="$(curl -fsSL --retry 3 'https://proxy.golang.org/github.com/caddy-dns/cloudflare/@latest' | jq -r '.Version')"
+
+          if [[ ! "$caddy" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Version Caddy invalide : $caddy" >&2
+            exit 1
+          fi
+          if [[ ! "$caddy_base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Version de l'image officielle Caddy invalide : $caddy_base" >&2
+            exit 1
+          fi
+          if [[ ! "$cloudflare" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Version du module Cloudflare invalide : $cloudflare" >&2
+            exit 1
+          fi
+
+          {
+            echo "caddy=$caddy"
+            echo "caddy_base=$caddy_base"
+            echo "cloudflare_dns=$cloudflare"
+            echo "runtime_digest=$runtime_digest"
+            echo "builder_digest=$builder_digest"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and scan (${{ matrix.arch }})
+    needs: prepare
+    if: needs.prepare.result == 'success'
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      ARCH: ${{ matrix.arch }}
+      CANDIDATE_SUFFIX: ${{ github.run_id }}-${{ github.run_attempt }}
+      CANDIDATE_IMAGE: caddy-cloudflare:scan-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.arch }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build candidate on native runner
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          load: true
+          push: false
+          pull: true
+          tags: ${{ env.CANDIDATE_IMAGE }}
+          build-args: |
+            CADDY_VERSION=${{ needs.prepare.outputs.caddy }}
+            CADDY_BUILDER_IMAGE=caddy:${{ needs.prepare.outputs.caddy_base }}-builder@${{ needs.prepare.outputs.builder_digest }}
+            CADDY_RUNTIME_IMAGE=caddy:${{ needs.prepare.outputs.caddy_base }}@${{ needs.prepare.outputs.runtime_digest }}
+            CLOUDFLARE_DNS_VERSION=${{ needs.prepare.outputs.cloudflare_dns }}
+
+      - name: Verify Caddy version and Cloudflare module
+        env:
+          CADDY_VERSION: ${{ needs.prepare.outputs.caddy }}
+          CLOUDFLARE_DNS_VERSION: ${{ needs.prepare.outputs.cloudflare_dns }}
+        run: |
+          docker run --rm "$CANDIDATE_IMAGE" caddy version | grep -F "v${CADDY_VERSION}"
+          docker run --rm "$CANDIDATE_IMAGE" caddy list-modules --versions | grep -Fx "dns.providers.cloudflare ${CLOUDFLARE_DNS_VERSION}"
+
+      - name: Validate a Caddyfile using the Cloudflare DNS provider
+        run: |
+          cat > "$RUNNER_TEMP/Caddyfile" <<'EOF'
+          example.com {
+              tls {
+                  dns cloudflare {env.CF_API_TOKEN}
+              }
+              respond "ok"
+          }
+          EOF
+          docker run --rm \
+            -v "$RUNNER_TEMP/Caddyfile:/etc/caddy/Caddyfile" \
+            "$CANDIDATE_IMAGE" \
+            caddy fmt --overwrite /etc/caddy/Caddyfile
+          docker run --rm \
+            -e CF_API_TOKEN=0000000000000000000000000000000000000000 \
+            -v "$RUNNER_TEMP/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            "$CANDIDATE_IMAGE" \
+            caddy validate --config /etc/caddy/Caddyfile
+
+      - name: Installer Trivy
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.75.0
+          cache: false
+
+      - name: Scan the candidate with Trivy
+        run: bash scripts/scan_candidates.sh "$CANDIDATE_SUFFIX" "$ARCH"
+
+      - name: Export the scanned candidate
+        run: docker save --output "$RUNNER_TEMP/candidate-$ARCH.tar" "$CANDIDATE_IMAGE"
+
+      - name: Preserve the scanned candidate for assembly
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr-candidate-${{ env.CANDIDATE_SUFFIX }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/candidate-${{ matrix.arch }}.tar
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+          compression-level: 1
+
+  assemble:
+    name: Verify scanned candidates
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CANDIDATE_SUFFIX: ${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Download the scanned candidates
+        uses: actions/download-artifact@v8
+        with:
+          pattern: pr-candidate-${{ env.CANDIDATE_SUFFIX }}-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/candidates
+
+      - name: Load and verify both candidates
+        shell: bash
+        run: |
+          for arch in amd64 arm64; do
+            docker load --input "$RUNNER_TEMP/candidates/candidate-$arch.tar"
+            platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "caddy-cloudflare:scan-$CANDIDATE_SUFFIX-$arch")"
+            [[ "$platform" == "linux/$arch" ]]
+          done
+
+  verify-published-scan:
+    if: needs.classify.result == 'success' && needs.classify.outputs.scope == 'full'
+    needs: classify
+    permissions:
+      contents: read
+    uses: ./.github/workflows/scan-published.yml
+
+  ci-complete:
+    name: CI complete
+    if: always()
+    needs: [classify, quality, prepare, build, assemble, verify-published-scan]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require the checks for this change
+        env:
+          CLASSIFY: ${{ needs.classify.result }}
+          SCOPE: ${{ needs.classify.outputs.scope }}
+          QUALITY: ${{ needs.quality.result }}
+          PREPARE: ${{ needs.prepare.result }}
+          BUILD: ${{ needs.build.result }}
+          ASSEMBLE: ${{ needs.assemble.result }}
+          PUBLISHED_SCAN: ${{ needs.verify-published-scan.result }}
+        run: |
+          set -euo pipefail
+          [[ "$CLASSIFY" == success && "$QUALITY" == success ]] || exit 1
+          if [[ "$SCOPE" == docs ]]; then
+            [[ "$PREPARE" == skipped && "$BUILD" == skipped && "$ASSEMBLE" == skipped && "$PUBLISHED_SCAN" == skipped ]] || exit 1
+          elif [[ "$SCOPE" == full ]]; then
+            [[ "$PREPARE" == success && "$BUILD" == success && "$ASSEMBLE" == success && "$PUBLISHED_SCAN" == success ]] || exit 1
+          else
+            echo "Périmètre CI invalide : $SCOPE" >&2
+            exit 1
+          fi
