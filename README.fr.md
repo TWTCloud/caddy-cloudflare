@@ -1,10 +1,16 @@
 # Caddy Cloudflare
 
+![Caddy Cloudflare, a TWT Cloud community container image](docs/caddy-cloudflare.png)
+
 Image conteneur qui ajoute le [module DNS Cloudflare](https://github.com/caddy-dns/cloudflare) à [Caddy](https://caddyserver.com/) pour la validation ACME DNS-01 et les certificats wildcard.
 
 [Read in English](README.md)
 
-**Statut** · Projet maintenu par TWT Cloud. Image communautaire pour Linux sur `amd64` et `arm64`.
+**Maintenu par TWT Cloud** · Image communautaire pour `linux/amd64` et `linux/arm64`.
+
+[Image publique TWT Cloud](https://github.com/orgs/TWTCloud/packages/container/package/caddy-cloudflare) · [Versions et provenance](docs/DISTRIBUTION.md) · [Assistance](https://github.com/TWTCloud/caddy-cloudflare/issues)
+
+Caddy prêt à utiliser avec le fournisseur DNS Cloudflare, pour les certificats TLS et les domaines wildcard. Les données de certificats persistent dans des volumes Docker. Ce packaging indépendant n’est pas une distribution officielle de Caddy ou de Cloudflare.
 
 ## Démarrage rapide
 
@@ -28,7 +34,7 @@ Créez `compose.yaml` dans le même dossier.
 ```yaml
 services:
   caddy:
-    image: docker.io/williamboglietti/caddy-cloudflare:latest
+    image: ghcr.io/twtcloud/caddy-cloudflare:2.11.9
     restart: unless-stopped
     ports:
       - "80:80"
@@ -55,16 +61,27 @@ Conservez le volume `caddy_data`. Il stocke les certificats et les clés du comp
 
 ## Images et versions
 
-| Registre | Image |
+| Distribution | Image publique |
 | --- | --- |
-| [Docker Hub](https://hub.docker.com/r/williamboglietti/caddy-cloudflare) | `docker.io/williamboglietti/caddy-cloudflare` |
-| [GitHub Container Registry](https://github.com/users/williamboglietti/packages/container/package/caddy-cloudflare) | `ghcr.io/williamboglietti/caddy-cloudflare` |
+| **TWT Cloud / GHCR** | [`ghcr.io/twtcloud/caddy-cloudflare`](https://github.com/orgs/TWTCloud/packages/container/package/caddy-cloudflare) |
+| Docker Hub historique | [`docker.io/williamboglietti/caddy-cloudflare`](https://hub.docker.com/r/williamboglietti/caddy-cloudflare) |
+| GHCR historique | [`ghcr.io/williamboglietti/caddy-cloudflare`](https://github.com/users/williamboglietti/packages/container/package/caddy-cloudflare) |
 
-Utilisez `latest` pour suivre la version de Caddy publiée, un tag de version tel que `2.11.9` pour sélectionner une version de Caddy ou une empreinte d’image pour figer une construction précise. Les deux registres publient les images pour `linux/amd64` et `linux/arm64`.
+Le démarrage rapide utilise le registre TWT Cloud et le tag disponible `2.11.9`. `latest` permet de suivre le tag mobile ; une empreinte fige les octets exacts. Le 10 décembre 2026, `2.11.9` et `latest` du registre TWT Cloud servent le même manifeste, pour Linux `amd64` et `arm64` :
+
+```text
+ghcr.io/twtcloud/caddy-cloudflare@sha256:bf0f04a811933a3855801442ae7c3cc59ee85c1efcac5ddcb594df6faba6a4a0
+```
+
+Les registres personnels restent des canaux historiques disponibles et des références de provenance. Le dépôt Docker Hub `twtcloud/caddy-cloudflare` n’est pas encore accessible publiquement à cette date : utilisez GHCR TWT Cloud. Une copie exacte préserve aussi les anciennes métadonnées OCI ; voir les [notes de distribution](docs/DISTRIBUTION.md).
+
+**Sécurité, relevé du 10 décembre 2026 :** le [scan de surveillance](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) du digest distribué signale sept constats HIGH par architecture. Ce scan produit un rapport ; la publication reste désactivée.
 
 ## Maintenance
 
-GitHub Actions recherche les mises à jour de Caddy et du module Cloudflare toutes les six heures. La construction vérifie le binaire, le module et un Caddyfile sur les deux architectures. Trivy bloque la publication en présence de vulnérabilités élevées ou critiques et analyse chaque jour les images `latest` publiées sur les deux registres. Le [guide de maintenance](docs/MAINTENANCE.md) détaille le choix des versions, la provenance des constructions et la publication.
+La CI des pull requests contrôle les scripts et la documentation ; les changements d’image passent aussi les constructions et scans natifs amd64/arm64. Elle ne publie pas les candidates.
+
+Le workflow de construction possède une programmation toutes les six heures, mais sa publication est **désactivée au relevé du 10 décembre 2026**. Sa configuration historique cible encore les registres personnels. Ce changement de présentation ne le réactive pas et ne migre pas ses destinations. Le scan quotidien des images historiques est distinct et ne les modifie pas. Le [guide de maintenance](docs/MAINTENANCE.md) décrit le circuit et ses limites.
 
 ## Assistance et contributions
 
