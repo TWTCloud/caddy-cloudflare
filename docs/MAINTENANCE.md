@@ -3,6 +3,14 @@
 Ce guide explique comment le workflow construit et publie l'image, quoi vérifier
 quand une nouvelle release sort et comment relancer une publication.
 
+## État de publication relevé le 10 décembre 2026
+
+- Distribution TWT Cloud disponible : `ghcr.io/twtcloud/caddy-cloudflare`, tags `latest` et `2.11.9`, Linux amd64/arm64. Voir [les références et la provenance](DISTRIBUTION.md).
+- Le workflow `build` est `disabled_manually`. Les déclencheurs décrits ci-dessous sont sa configuration, pas la preuve d’une publication automatique active.
+- Sa configuration `IMAGE_DOCKERHUB` et `IMAGE_GHCR` cible encore les registres historiques `williamboglietti`. La correction documentaire ne change ni ces destinations ni cet état d’activation.
+- La CI de PR est en lecture seule. La fusion d’une présentation ne publie pas d’image et aucun workflow actuel ne synchronise la description Docker Hub.
+- La surveillance quotidienne est active sur les images historiques. Le [scan du 10 décembre](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) relève sept constats HIGH par architecture sur le digest distribué, malgré une conclusion de surveillance verte. Voir [le statut de sécurité](DISTRIBUTION.md#security-snapshot). Une migration du producteur, de ses destinations ou de la synchronisation demande une livraison distincte.
+
 ## Principe de construction
 
 L'image officielle `caddy` ne contient pas le module DNS Cloudflare. Le binaire
@@ -132,9 +140,9 @@ Pour vérifier une publication :
 4. Tirer l'image amd64 et contrôler le binaire et le module :
 
    ```sh
-   docker pull --platform linux/amd64 williamboglietti/caddy-cloudflare:latest
-   docker run --rm williamboglietti/caddy-cloudflare:latest caddy version
-   docker run --rm williamboglietti/caddy-cloudflare:latest \
+   docker pull --platform linux/amd64 ghcr.io/twtcloud/caddy-cloudflare:2.11.9
+   docker run --rm ghcr.io/twtcloud/caddy-cloudflare:2.11.9 caddy version
+   docker run --rm ghcr.io/twtcloud/caddy-cloudflare:2.11.9 \
      caddy list-modules --versions | grep -F dns.providers.cloudflare
    ```
 
