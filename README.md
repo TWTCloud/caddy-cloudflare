@@ -64,7 +64,7 @@ Keep the `caddy_data` volume. It stores certificates and ACME account keys.
 | Distribution | Public image |
 | --- | --- |
 | **TWT Cloud / GHCR** | [`ghcr.io/twtcloud/caddy-cloudflare`](https://github.com/orgs/TWTCloud/packages/container/package/caddy-cloudflare) |
-| Historical Docker Hub | [`docker.io/williamboglietti/caddy-cloudflare`](https://hub.docker.com/r/williamboglietti/caddy-cloudflare) |
+| **TWT Cloud / Docker Hub** | [`docker.io/twtcloud/caddy-cloudflare`](https://hub.docker.com/r/twtcloud/caddy-cloudflare) |
 | Historical GHCR | [`ghcr.io/williamboglietti/caddy-cloudflare`](https://github.com/users/williamboglietti/packages/container/package/caddy-cloudflare) |
 
 The quick start uses the TWT Cloud registry and the available `2.11.9` tag. Use `latest` to follow the moving tag, or a digest to pin exact bytes. On 10 December 2026, TWT Cloud's `2.11.9` and `latest` tags serve the same manifest for Linux `amd64` and `arm64`:
@@ -73,7 +73,7 @@ The quick start uses the TWT Cloud registry and the available `2.11.9` tag. Use 
 ghcr.io/twtcloud/caddy-cloudflare@sha256:bf0f04a811933a3855801442ae7c3cc59ee85c1efcac5ddcb594df6faba6a4a0
 ```
 
-The personal registries remain available historical distribution and provenance references. Docker Hub `twtcloud/caddy-cloudflare` is not publicly available at this date: use TWT Cloud GHCR. A byte-preserving copy also retains the old OCI metadata; see the [distribution notes](docs/DISTRIBUTION.md).
+The Docker Hub migration preserves the release digests and their historical OCI labels. See the [distribution notes](docs/DISTRIBUTION.md).
 
 **Security, checked 10 December 2026:** the [surveillance scan](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) of this digest reports seven HIGH findings per architecture. This scan records a report; publication remains disabled.
 
@@ -81,7 +81,7 @@ The personal registries remain available historical distribution and provenance 
 
 Pull request CI checks the scripts and documentation. Image changes also undergo native amd64/arm64 builds and scans, without publishing the candidates.
 
-The build workflow has a six-hour schedule configured, but its publication is **disabled as checked on 10 December 2026**. Its historical configuration still targets the personal registries. This presentation change does not enable it or migrate its destinations. The separate daily scan checks historical images without modifying them. The [maintenance guide in French](docs/MAINTENANCE.md) explains the circuit and its limits.
+The build workflow remains **disabled**. Its Docker Hub target is `twtcloud/caddy-cloudflare`. The separate daily scan checks the published TWT Cloud images on both registries. The [maintenance guide in French](docs/MAINTENANCE.md) explains the publication checks.
 
 ## Support and contributions
 

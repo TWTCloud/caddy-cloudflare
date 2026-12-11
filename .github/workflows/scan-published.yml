@@ -20,9 +20,9 @@ jobs:
         arch: [amd64, arm64]
         include:
           - registry: dockerhub
-            image: docker.io/williamboglietti/caddy-cloudflare:latest
+            image: docker.io/twtcloud/caddy-cloudflare:latest
           - registry: ghcr
-            image: ghcr.io/williamboglietti/caddy-cloudflare:latest
+            image: ghcr.io/twtcloud/caddy-cloudflare:latest
     steps:
       - uses: actions/checkout@v7
         with:

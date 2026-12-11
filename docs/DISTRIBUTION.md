@@ -1,14 +1,13 @@
 # Distribution and provenance / Distribution et provenance
 
-Checked anonymously on **10 December 2026**. No container was rebuilt or promoted for this presentation change.
+The Docker Hub migration on **11 December 2026** copied the published release tags and their original manifests.
 
 | Reference | Result |
 | --- | --- |
 | `ghcr.io/twtcloud/caddy-cloudflare:2.11.9` | Public, Linux amd64 and arm64 |
 | `ghcr.io/twtcloud/caddy-cloudflare:latest` | Public, same manifest |
-| Historical `docker.io/williamboglietti/caddy-cloudflare` | Public; 27 tags listed |
 | Historical `ghcr.io/williamboglietti/caddy-cloudflare:latest` | Public, same manifest |
-| `docker.io/twtcloud/caddy-cloudflare` | No anonymous public repository/tags (HTTP 404) |
+| `docker.io/twtcloud/caddy-cloudflare:2.11.9` and `:latest` | Public, same manifest as GHCR |
 
 The public TWT Cloud manifest is:
 
@@ -28,12 +27,8 @@ This registry/link correction preserves the image bytes and does not fix those f
 
 ## Publication circuit
 
-The build workflow in this repository is disabled at the check date. Its configured outputs remain the personal Docker Hub and GHCR namespaces. Pull request validation is separate, read-only and does not publish images. The active daily scan also targets the historical namespaces and does not rewrite them. The current repository contains no Docker Hub description synchronization workflow.
-
-This change only points users to the existing public TWT Cloud GHCR image and improves versioned documentation. Enabling or migrating the producer, creating the TWT Docker Hub repository, changing credentials, or adding a description synchronization job are separate operations. Do not replace commands with an unavailable registry endpoint.
+The build workflow remains disabled and is configured to publish to the TWT Cloud namespace on Docker Hub. The daily scan reads the TWT Cloud images on both registries. The mirror copies release tags and excludes the temporary `candidate-*` tags used in CI.
 
 ## Repères en français
 
-L’installation recommandée utilise désormais le paquet GHCR public de TWT Cloud. Les deux architectures et les tags cités ont été vérifiés anonymement. Les liens personnels sont conservés comme canaux historiques et provenance. L’empreinte est identique ; ni le binaire, ni les tags, ni les métadonnées embarquées n’ont été modifiés.
-
-Le workflow de publication est désactivé et sa configuration reste historique. La fusion de cette présentation ne le réactive pas, ne publie pas d’image et ne remplit pas automatiquement l’Overview Docker Hub. Le [visuel](BRANDING.md) est une création originale sous MIT, sans reprise de logo tiers.
+Les images de version sont disponibles sur GHCR et Docker Hub dans l’espace TWT Cloud. Les deux architectures et les digests sont préservés. Le workflow de publication reste désactivé. Le [visuel](BRANDING.md) est une création originale sous MIT.
