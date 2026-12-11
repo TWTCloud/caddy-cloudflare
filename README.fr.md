@@ -64,7 +64,7 @@ Conservez le volume `caddy_data`. Il stocke les certificats et les clés du comp
 | Distribution | Image publique |
 | --- | --- |
 | **TWT Cloud / GHCR** | [`ghcr.io/twtcloud/caddy-cloudflare`](https://github.com/orgs/TWTCloud/packages/container/package/caddy-cloudflare) |
-| Docker Hub historique | [`docker.io/williamboglietti/caddy-cloudflare`](https://hub.docker.com/r/williamboglietti/caddy-cloudflare) |
+| **TWT Cloud / Docker Hub** | [`docker.io/twtcloud/caddy-cloudflare`](https://hub.docker.com/r/twtcloud/caddy-cloudflare) |
 | GHCR historique | [`ghcr.io/williamboglietti/caddy-cloudflare`](https://github.com/users/williamboglietti/packages/container/package/caddy-cloudflare) |
 
 Le démarrage rapide utilise le registre TWT Cloud et le tag disponible `2.11.9`. `latest` permet de suivre le tag mobile ; une empreinte fige les octets exacts. Le 10 décembre 2026, `2.11.9` et `latest` du registre TWT Cloud servent le même manifeste, pour Linux `amd64` et `arm64` :
@@ -73,7 +73,7 @@ Le démarrage rapide utilise le registre TWT Cloud et le tag disponible `2.11.9`
 ghcr.io/twtcloud/caddy-cloudflare@sha256:bf0f04a811933a3855801442ae7c3cc59ee85c1efcac5ddcb594df6faba6a4a0
 ```
 
-Les registres personnels restent des canaux historiques disponibles et des références de provenance. Le dépôt Docker Hub `twtcloud/caddy-cloudflare` n’est pas encore accessible publiquement à cette date : utilisez GHCR TWT Cloud. Une copie exacte préserve aussi les anciennes métadonnées OCI ; voir les [notes de distribution](docs/DISTRIBUTION.md).
+La migration Docker Hub préserve les digests des versions et les métadonnées OCI historiques. Voir les [notes de distribution](docs/DISTRIBUTION.md).
 
 **Sécurité, relevé du 10 décembre 2026 :** le [scan de surveillance](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) du digest distribué signale sept constats HIGH par architecture. Ce scan produit un rapport ; la publication reste désactivée.
 
@@ -81,7 +81,7 @@ Les registres personnels restent des canaux historiques disponibles et des réf�
 
 La CI des pull requests contrôle les scripts et la documentation ; les changements d’image passent aussi les constructions et scans natifs amd64/arm64. Elle ne publie pas les candidates.
 
-Le workflow de construction possède une programmation toutes les six heures, mais sa publication est **désactivée au relevé du 10 décembre 2026**. Sa configuration historique cible encore les registres personnels. Ce changement de présentation ne le réactive pas et ne migre pas ses destinations. Le scan quotidien des images historiques est distinct et ne les modifie pas. Le [guide de maintenance](docs/MAINTENANCE.md) décrit le circuit et ses limites.
+Le workflow de construction reste **désactivé**. Sa destination Docker Hub est `twtcloud/caddy-cloudflare`. Le scan quotidien contrôle les images TWT Cloud publiées sur les deux registres. Le [guide de maintenance](docs/MAINTENANCE.md) décrit les contrôles de publication.
 
 ## Assistance et contributions
 

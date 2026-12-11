@@ -3,13 +3,12 @@
 Ce guide explique comment le workflow construit et publie l'image, quoi vérifier
 quand une nouvelle release sort et comment relancer une publication.
 
-## État de publication relevé le 10 décembre 2026
+## État de publication
 
-- Distribution TWT Cloud disponible : `ghcr.io/twtcloud/caddy-cloudflare`, tags `latest` et `2.11.9`, Linux amd64/arm64. Voir [les références et la provenance](DISTRIBUTION.md).
+- Distribution TWT Cloud sur `ghcr.io/twtcloud/caddy-cloudflare` et `docker.io/twtcloud/caddy-cloudflare`, Linux amd64 et arm64. Voir [les références et la provenance](DISTRIBUTION.md).
 - Le workflow `build` est `disabled_manually`. Les déclencheurs décrits ci-dessous sont sa configuration, pas la preuve d’une publication automatique active.
-- Sa configuration `IMAGE_DOCKERHUB` et `IMAGE_GHCR` cible encore les registres historiques `williamboglietti`. La correction documentaire ne change ni ces destinations ni cet état d’activation.
-- La CI de PR est en lecture seule. La fusion d’une présentation ne publie pas d’image et aucun workflow actuel ne synchronise la description Docker Hub.
-- La surveillance quotidienne est active sur les images historiques. Le [scan du 10 décembre](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) relève sept constats HIGH par architecture sur le digest distribué, malgré une conclusion de surveillance verte. Voir [le statut de sécurité](DISTRIBUTION.md#security-snapshot). Une migration du producteur, de ses destinations ou de la synchronisation demande une livraison distincte.
+- La CI des PR construit et contrôle des images candidates. La surveillance quotidienne lit les images TWT Cloud publiées sur les deux registres.
+- Le [scan du 10 décembre](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) relève sept constats HIGH par architecture sur le digest distribué. Voir [le statut de sécurité](DISTRIBUTION.md#security-snapshot).
 
 ## Principe de construction
 
@@ -146,8 +145,9 @@ Pour vérifier une publication :
      caddy list-modules --versions | grep -F dns.providers.cloudflare
    ```
 
-Les publications ont besoin des secrets de dépôt `DOCKERHUB_USERNAME` et
-`DOCKERHUB_TOKEN`. GHCR utilise `GITHUB_TOKEN` et la permission `packages: write`
+Les publications Docker Hub utilisent `DOCKERHUB_USERNAME` pour la connexion et
+`DOCKERHUB_TOKEN` pour écrire dans `twtcloud/caddy-cloudflare`.
+GHCR utilise `GITHUB_TOKEN` et la permission `packages: write`
 du workflow. Une erreur de compilation ou un échec des smoke tests doit
 être corrigé avant de publier ; la connexion aux registres et le push viennent
 après ces contrôles.

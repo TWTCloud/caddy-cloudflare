@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_DOCKERHUB: williamboglietti/caddy-cloudflare
+  IMAGE_DOCKERHUB: twtcloud/caddy-cloudflare
   IMAGE_GHCR: ghcr.io/williamboglietti/caddy-cloudflare
 
 jobs:
