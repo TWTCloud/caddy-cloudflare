@@ -10,11 +10,12 @@ FROM ${CADDY_BUILDER_IMAGE} AS builder
 ARG CADDY_VERSION
 ARG CLOUDFLARE_DNS_VERSION
 # Le commit ciblé de Smallstep Certificates adopte Crypto v0.92.0 et go-jose/v4.
-# Le remplacement s'applique uniquement à Certificates v0.30.2.
+# Les remplacements de Certificates et compress ciblent les versions affectées.
 RUN xcaddy build v${CADDY_VERSION} \
     --with github.com/caddy-dns/cloudflare@${CLOUDFLARE_DNS_VERSION} \
     --replace github.com/smallstep/certificates@v0.30.2=github.com/smallstep/certificates@v0.30.3-0.20261105204752-cddde30af36e \
     --replace github.com/go-jose/go-jose/v4=github.com/go-jose/go-jose/v4@v4.1.9 \
+    --replace github.com/klauspost/compress@v1.20.1=github.com/klauspost/compress@v1.20.2 \
     --replace golang.org/x/net=golang.org/x/net@v0.62.0
 
 # Vérifie le binaire de chaque plateforme avant de l'embarquer dans l'image.
