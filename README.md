@@ -75,7 +75,7 @@ ghcr.io/twtcloud/caddy-cloudflare@sha256:bf0f04a811933a3855801442ae7c3cc59ee85c1
 
 The Docker Hub migration preserves the release digests and their historical OCI labels. See the [distribution notes](docs/DISTRIBUTION.md).
 
-**Security, checked 10 December 2026:** the [surveillance scan](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) of this digest reports seven HIGH findings per architecture. This scan records a report; publication remains disabled.
+**Security, checked 17 December 2026:** the [surveillance scan](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/50039573319) of this digest reports **19 HIGH findings per architecture** (11 distinct CVEs), all with a fix available upstream. The published image does not include these fixes: changes merged on `main` reach users only when a new image is published, and publication remains disabled. The count moves as vulnerability databases are updated; the [daily scan](https://github.com/TWTCloud/caddy-cloudflare/actions/workflows/scan-published.yml) has the current one, and the [security snapshot](docs/DISTRIBUTION.md#security-snapshot) has the details.
 
 ## Maintenance
 

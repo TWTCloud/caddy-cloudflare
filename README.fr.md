@@ -75,7 +75,7 @@ ghcr.io/twtcloud/caddy-cloudflare@sha256:bf0f04a811933a3855801442ae7c3cc59ee85c1
 
 La migration Docker Hub préserve les digests des versions et les métadonnées OCI historiques. Voir les [notes de distribution](docs/DISTRIBUTION.md).
 
-**Sécurité, relevé du 10 décembre 2026 :** le [scan de surveillance](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) du digest distribué signale sept constats HIGH par architecture. Ce scan produit un rapport ; la publication reste désactivée.
+**Sécurité, relevé du 17 décembre 2026 :** le [scan de surveillance](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/50039573319) du digest distribué signale **19 constats HIGH par architecture** (11 CVE distinctes), tous corrigés en amont. L’image publiée ne contient pas ces correctifs : ce qui est fusionné sur `main` n’atteint les utilisateurs qu’à la publication d’une nouvelle image, et la publication reste désactivée. Le nombre évolue avec les bases de vulnérabilités ; le [scan quotidien](https://github.com/TWTCloud/caddy-cloudflare/actions/workflows/scan-published.yml) donne le chiffre courant et le [relevé de sécurité](docs/DISTRIBUTION.md#security-snapshot) le détail.
 
 ## Maintenance
 
