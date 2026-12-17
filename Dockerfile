@@ -16,7 +16,7 @@ RUN xcaddy build v${CADDY_VERSION} \
     --replace github.com/smallstep/certificates@v0.30.2=github.com/smallstep/certificates@v0.30.3-0.20261105204752-cddde30af36e \
     --replace github.com/go-jose/go-jose/v4=github.com/go-jose/go-jose/v4@v4.1.9 \
     --replace github.com/klauspost/compress@v1.20.1=github.com/klauspost/compress@v1.20.2 \
-    --replace golang.org/x/net=golang.org/x/net@v0.62.0
+    --replace golang.org/x/net=golang.org/x/net@v0.64.0
 
 # Vérifie le binaire de chaque plateforme avant de l'embarquer dans l'image.
 RUN set -e; \
