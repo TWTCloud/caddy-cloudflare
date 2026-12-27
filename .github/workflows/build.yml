@@ -9,6 +9,9 @@ on:
   # Vérifie toutes les six heures les versions publiées de Caddy et du module DNS.
   schedule:
     - cron: "17 */6 * * *"
+    # Reconstruit chaque lundi, même à versions égales : les correctifs des
+    # paquets Alpine ne changent ni les versions ni les digests surveillés.
+    - cron: "47 3 * * 1"
   workflow_dispatch:
     inputs:
       caddy_version:
@@ -177,9 +180,10 @@ jobs:
           CLOUDFLARE_DNS_VERSION: ${{ steps.version.outputs.cloudflare_dns }}
           PUBLISHED_PAIR_TAG: ${{ steps.version.outputs.published_pair_tag }}
           REQUESTED_VERSION: ${{ inputs.caddy_version }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           should_build=true
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]] || [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && -z "$REQUESTED_VERSION" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" && "$SCHEDULE" != "47 3 * * 1" ]] || [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && -z "$REQUESTED_VERSION" ]]; then
             if git ls-remote --exit-code --tags origin "refs/tags/${PUBLISHED_PAIR_TAG}" >/dev/null 2>&1; then
               echo "La paire Caddy ${CADDY_VERSION} / Cloudflare ${CLOUDFLARE_DNS_VERSION} est déjà publiée."
               should_build=false
@@ -218,10 +222,8 @@ jobs:
         include:
           - arch: amd64
             runner: ubuntu-latest
-            cache_scope: buildkit
           - arch: arm64
             runner: ubuntu-24.04-arm
-            cache_scope: caddy-cloudflare-linux-arm64-native
     env:
       ARCH: ${{ matrix.arch }}
       CANDIDATE_SUFFIX: ${{ needs.prepare.outputs.candidate_suffix }}
@@ -249,8 +251,6 @@ jobs:
             CADDY_BUILDER_IMAGE=caddy:${{ needs.prepare.outputs.caddy_base }}-builder@${{ needs.prepare.outputs.builder_digest }}
             CADDY_RUNTIME_IMAGE=caddy:${{ needs.prepare.outputs.caddy_base }}@${{ needs.prepare.outputs.runtime_digest }}
             CLOUDFLARE_DNS_VERSION=${{ needs.prepare.outputs.cloudflare_dns }}
-          cache-from: type=gha,scope=${{ matrix.cache_scope }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.cache_scope }}
 
       - name: Verify Caddy version and Cloudflare module
         env:
