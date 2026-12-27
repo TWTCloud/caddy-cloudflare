@@ -8,7 +8,9 @@ quand une nouvelle release sort et comment relancer une publication.
 - Distribution TWT Cloud sur `ghcr.io/twtcloud/caddy-cloudflare` et `docker.io/twtcloud/caddy-cloudflare`, Linux amd64 et arm64. Voir [les références et la provenance](DISTRIBUTION.md).
 - Le workflow `build` est `disabled_manually`. Les déclencheurs décrits ci-dessous sont sa configuration, pas la preuve d’une publication automatique active.
 - La CI des PR construit et contrôle des images candidates. La surveillance quotidienne lit les images TWT Cloud publiées sur les deux registres.
-- Le [scan du 10 décembre](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/48635566549) relève sept constats HIGH par architecture sur le digest distribué. Voir [le statut de sécurité](DISTRIBUTION.md#security-snapshot).
+- Le [scan du 17 décembre 2026](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/50039573319) relève 19 constats HIGH par architecture (11 CVE distinctes) sur le digest distribué. Voir [le statut de sécurité](DISTRIBUTION.md#security-snapshot).
+- L'image publiée ne contient pas ces correctifs : une fusion sur `main` ne publie rien tant que `build` est désactivé.
+- Republier est aussi bloqué côté Alpine : au 17 décembre 2026, la [candidate arm64](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/50043677951) garde 3 constats HIGH (CVE-2026-38754, BusyBox), car Alpine 3.24 ne fournit pas encore `1.37.0-r33` ou plus pour aarch64. La candidate amd64 n'en a aucun.
 
 ## Principe de construction
 
