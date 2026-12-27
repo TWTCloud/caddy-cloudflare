@@ -6,11 +6,10 @@ quand une nouvelle release sort et comment relancer une publication.
 ## État de publication
 
 - Distribution TWT Cloud sur `ghcr.io/twtcloud/caddy-cloudflare` et `docker.io/twtcloud/caddy-cloudflare`, Linux amd64 et arm64. Voir [les références et la provenance](DISTRIBUTION.md).
-- Le workflow `build` est `disabled_manually`. Les déclencheurs décrits ci-dessous sont sa configuration, pas la preuve d’une publication automatique active.
+- Le workflow `build` est actif depuis le 27 décembre 2026. Il était désactivé depuis le 30 novembre, date du transfert du dépôt vers TWT Cloud.
 - La CI des PR construit et contrôle des images candidates. La surveillance quotidienne lit les images TWT Cloud publiées sur les deux registres.
-- Le [scan du 17 décembre 2026](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/50039573319) relève 19 constats HIGH par architecture (11 CVE distinctes) sur le digest distribué. Voir [le statut de sécurité](DISTRIBUTION.md#security-snapshot).
-- L'image publiée ne contient pas ces correctifs : une fusion sur `main` ne publie rien tant que `build` est désactivé.
-- Republier est aussi bloqué côté Alpine : au 17 décembre 2026, la [candidate arm64](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/50043677951) garde 3 constats HIGH (CVE-2026-38754, BusyBox), car Alpine 3.24 ne fournit pas encore `1.37.0-r33` ou plus pour aarch64. La candidate amd64 n'en a aucun.
+- L'image du 27 décembre 2026 ([publication](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52130811669)) n'a aucun constat HIGH ou CRITICAL à cette date ([scan](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52132474317)).
+- Une fusion sur `main` ne publie rien. Le changement part avec la reconstruction du lundi, ou avec un lancement manuel qui précise la version de Caddy.
 
 ## Principe de construction
 
@@ -87,7 +86,8 @@ une base inconnue.
 
 Le workflow `.github/workflows/build.yml` s'exécute :
 
-- automatiquement toutes les six heures ;
+- automatiquement toutes les six heures, pour chercher de nouvelles versions ;
+- chaque lundi à 03 h 47 UTC, pour reconstruire l'image même à versions égales ;
 - lors de la publication d'un tag Git `v*` ;
 - manuellement depuis **GitHub → Actions → build → Run workflow**.
 
@@ -95,7 +95,7 @@ Un lancement manuel sans version utilise la dernière release Caddy stable. Un
 lancement manuel avec `caddy_version` défini force une exécution pour cette
 version et contourne le saut anti-doublon.
 
-Pour les exécutions planifiées et les lancements manuels sans version, le
+Pour le contrôle des six heures et les lancements manuels sans version, le
 workflow cherche un tag Git de la forme :
 
 ```text
@@ -110,6 +110,14 @@ Pour forcer sa republication, lancer manuellement le workflow avec la version
 Caddy voulue.
 
 Un tag Git `v*` déclenche le workflow sans appliquer le saut anti-doublon.
+
+La reconstruction du lundi ne l'applique pas non plus. Le marqueur ne voit pas
+les mises à jour des paquets Alpine : sans elle, l'image vieillirait entre deux
+versions. Si un constat HIGH ou CRITICAL subsiste, rien n'est publié et
+l'exécution échoue.
+
+GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans
+activité. Il faut alors réactiver le workflow dans **Actions → build**.
 
 ## Contrôles et publication
 
@@ -126,8 +134,8 @@ Pour une nouvelle paire, le workflow :
    publication, pousse ces images sur Docker Hub et GHCR, puis publie les tags
    `<version>`, `<major>.<minor>`, `<major>` et `latest` et crée le marqueur Git.
 
-Le cache Buildx GitHub Actions est activé. Une nouvelle version de Caddy ou du
-module invalide néanmoins la couche de compilation concernée.
+Les images publiées sont construites sans cache, pour que `apk upgrade` prenne
+les paquets du jour.
 
 ## Relancer et diagnostiquer
 
@@ -150,7 +158,8 @@ Pour vérifier une publication :
 Les publications Docker Hub utilisent `DOCKERHUB_USERNAME` pour la connexion et
 `DOCKERHUB_TOKEN` pour écrire dans `twtcloud/caddy-cloudflare`.
 GHCR utilise `GITHUB_TOKEN` et la permission `packages: write`
-du workflow. Une erreur de compilation ou un échec des smoke tests doit
+du workflow. Le dépôt doit aussi avoir le rôle Write dans les réglages du paquet
+(**Manage Actions access**), sinon l'envoi échoue avec `write_package`. Une erreur de compilation ou un échec des smoke tests doit
 être corrigé avant de publier ; la connexion aux registres et le push viennent
 après ces contrôles.
 

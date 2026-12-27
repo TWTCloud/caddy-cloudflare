@@ -67,21 +67,21 @@ Conservez le volume `caddy_data`. Il stocke les certificats et les clés du comp
 | **TWT Cloud / Docker Hub** | [`docker.io/twtcloud/caddy-cloudflare`](https://hub.docker.com/r/twtcloud/caddy-cloudflare) |
 | GHCR historique | [`ghcr.io/williamboglietti/caddy-cloudflare`](https://github.com/users/williamboglietti/packages/container/package/caddy-cloudflare) |
 
-Le démarrage rapide utilise le registre TWT Cloud et le tag disponible `2.11.9`. `latest` permet de suivre le tag mobile ; une empreinte fige les octets exacts. Le 10 décembre 2026, `2.11.9` et `latest` du registre TWT Cloud servent le même manifeste, pour Linux `amd64` et `arm64` :
+Le démarrage rapide utilise le registre TWT Cloud et le tag disponible `2.11.9`. `latest` permet de suivre le tag mobile ; une empreinte fige les octets exacts. Le 27 décembre 2026, `2.11.9` et `latest` du registre TWT Cloud servent le même manifeste, pour Linux `amd64` et `arm64` :
 
 ```text
-ghcr.io/twtcloud/caddy-cloudflare@sha256:bf0f04a811933a3855801442ae7c3cc59ee85c1efcac5ddcb594df6faba6a4a0
+ghcr.io/twtcloud/caddy-cloudflare@sha256:3ed14483789cc52ba72bb9e9c17bb370c05fe96566f4f1ed61695965162430a9
 ```
 
-La migration Docker Hub préserve les digests des versions et les métadonnées OCI historiques. Voir les [notes de distribution](docs/DISTRIBUTION.md).
+Les [notes de distribution](docs/DISTRIBUTION.md) gardent l'historique des publications et des anciens digests.
 
-**Sécurité, relevé du 17 décembre 2026 :** le [scan de surveillance](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/50039573319) du digest distribué signale **19 constats HIGH par architecture** (11 CVE distinctes), tous corrigés en amont. L’image publiée ne contient pas ces correctifs : ce qui est fusionné sur `main` n’atteint les utilisateurs qu’à la publication d’une nouvelle image, et la publication reste désactivée. Le nombre évolue avec les bases de vulnérabilités ; le [scan quotidien](https://github.com/TWTCloud/caddy-cloudflare/actions/workflows/scan-published.yml) donne le chiffre courant et le [relevé de sécurité](docs/DISTRIBUTION.md#security-snapshot) le détail.
+**Sécurité, relevé du 27 décembre 2026 :** le [scan de surveillance](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52132474317) de ce digest ne signale **aucun constat HIGH ou CRITICAL**, sur les deux architectures. Le nombre évolue avec les bases de vulnérabilités ; le [scan quotidien](https://github.com/TWTCloud/caddy-cloudflare/actions/workflows/scan-published.yml) donne le chiffre courant.
 
 ## Maintenance
 
 La CI des pull requests contrôle les scripts et la documentation ; les changements d’image passent aussi les constructions et scans natifs amd64/arm64. Elle ne publie pas les candidates.
 
-Le workflow de construction reste **désactivé**. Sa destination Docker Hub est `twtcloud/caddy-cloudflare`. Le scan quotidien contrôle les images TWT Cloud publiées sur les deux registres. Le [guide de maintenance](docs/MAINTENANCE.md) décrit les contrôles de publication.
+Le workflow de construction cherche toutes les six heures une nouvelle version de Caddy, du module ou des images de base. Il reconstruit aussi l’image chaque lundi, pour intégrer les mises à jour de paquets. Il ne publie que si aucune des deux architectures n’a de constat HIGH ou CRITICAL. Le scan quotidien contrôle les images TWT Cloud publiées sur les deux registres. Le [guide de maintenance](docs/MAINTENANCE.md) décrit les contrôles de publication.
 
 ## Assistance et contributions
 
