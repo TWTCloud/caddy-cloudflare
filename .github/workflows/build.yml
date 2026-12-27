@@ -22,7 +22,7 @@ concurrency:
 
 env:
   IMAGE_DOCKERHUB: twtcloud/caddy-cloudflare
-  IMAGE_GHCR: ghcr.io/williamboglietti/caddy-cloudflare
+  IMAGE_GHCR: ghcr.io/twtcloud/caddy-cloudflare
 
 jobs:
   classify:
