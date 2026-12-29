@@ -8,7 +8,7 @@ quand une nouvelle release sort et comment relancer une publication.
 - Distribution TWT Cloud sur `ghcr.io/twtcloud/caddy-cloudflare` et `docker.io/twtcloud/caddy-cloudflare`, Linux amd64 et arm64. Voir [les références et la provenance](DISTRIBUTION.md).
 - Le workflow `build` est actif depuis le 27 décembre 2026. Il était désactivé depuis le 30 novembre, date du transfert du dépôt vers TWT Cloud.
 - La CI des PR construit et contrôle des images candidates. La surveillance quotidienne lit les images TWT Cloud publiées sur les deux registres.
-- L'image du 27 décembre 2026 ([publication](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52130811669)) n'a aucun constat HIGH ou CRITICAL à cette date ([scan](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52132474317)).
+- La reconstruction du lundi 28 décembre 2026 a publié les images amd64 et arm64 sur les deux registres. Le scan du 29 décembre n’a relevé aucun constat HIGH ou CRITICAL sur ces images. [Publication](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52295552841) · [Scan](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52525627121)
 - Une fusion sur `main` ne publie rien. Le changement part avec la reconstruction du lundi, ou avec un lancement manuel qui précise la version de Caddy.
 
 ## Principe de construction

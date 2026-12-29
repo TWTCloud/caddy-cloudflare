@@ -67,15 +67,15 @@ Keep the `caddy_data` volume. It stores certificates and ACME account keys.
 | **TWT Cloud / Docker Hub** | [`docker.io/twtcloud/caddy-cloudflare`](https://hub.docker.com/r/twtcloud/caddy-cloudflare) |
 | Historical GHCR | [`ghcr.io/williamboglietti/caddy-cloudflare`](https://github.com/users/williamboglietti/packages/container/package/caddy-cloudflare) |
 
-The quick start uses the TWT Cloud registry and the available `2.11.9` tag. Use `latest` to follow the moving tag, or a digest to pin exact bytes. On 27 December 2026, TWT Cloud's `2.11.9` and `latest` tags serve the same manifest for Linux `amd64` and `arm64`:
+The quick start uses the TWT Cloud registry and the available `2.11.9` tag. Use `latest` to follow the moving tag, or a digest to pin exact bytes. On 29 December 2026, `2.11.9` and `latest` served the following manifest for Linux `amd64` and `arm64` on both TWT Cloud registries.
 
 ```text
-ghcr.io/twtcloud/caddy-cloudflare@sha256:3ed14483789cc52ba72bb9e9c17bb370c05fe96566f4f1ed61695965162430a9
+ghcr.io/twtcloud/caddy-cloudflare@sha256:a92410efd295e6f9d97140b39274ab4c60a94591c690583ffdf8ec9d1ffb50a4
 ```
 
 See the [distribution notes](docs/DISTRIBUTION.md) for the publication record and earlier digests.
 
-**Security, checked 27 December 2026:** the [surveillance scan](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52132474317) of this digest reports **no HIGH or CRITICAL finding** on either architecture. The count moves as vulnerability databases are updated; the [daily scan](https://github.com/TWTCloud/caddy-cloudflare/actions/workflows/scan-published.yml) has the current one.
+The scan on 29 December 2026 found **no HIGH or CRITICAL finding** for this digest on either architecture. The count can change as vulnerability databases are updated. [Scan results](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52525627121) · [Daily scans](https://github.com/TWTCloud/caddy-cloudflare/actions/workflows/scan-published.yml)
 
 ## Maintenance
 

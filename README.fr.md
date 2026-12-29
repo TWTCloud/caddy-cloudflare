@@ -67,15 +67,15 @@ Conservez le volume `caddy_data`. Il stocke les certificats et les clés du comp
 | **TWT Cloud / Docker Hub** | [`docker.io/twtcloud/caddy-cloudflare`](https://hub.docker.com/r/twtcloud/caddy-cloudflare) |
 | GHCR historique | [`ghcr.io/williamboglietti/caddy-cloudflare`](https://github.com/users/williamboglietti/packages/container/package/caddy-cloudflare) |
 
-Le démarrage rapide utilise le registre TWT Cloud et le tag disponible `2.11.9`. `latest` permet de suivre le tag mobile ; une empreinte fige les octets exacts. Le 27 décembre 2026, `2.11.9` et `latest` du registre TWT Cloud servent le même manifeste, pour Linux `amd64` et `arm64` :
+Le démarrage rapide utilise le registre TWT Cloud et le tag disponible `2.11.9`. `latest` permet de suivre le tag mobile. Une empreinte fige les octets exacts. Le 29 décembre 2026, `2.11.9` et `latest` servaient le manifeste suivant pour Linux `amd64` et `arm64` sur les deux registres TWT Cloud.
 
 ```text
-ghcr.io/twtcloud/caddy-cloudflare@sha256:3ed14483789cc52ba72bb9e9c17bb370c05fe96566f4f1ed61695965162430a9
+ghcr.io/twtcloud/caddy-cloudflare@sha256:a92410efd295e6f9d97140b39274ab4c60a94591c690583ffdf8ec9d1ffb50a4
 ```
 
 Les [notes de distribution](docs/DISTRIBUTION.md) gardent l'historique des publications et des anciens digests.
 
-**Sécurité, relevé du 27 décembre 2026 :** le [scan de surveillance](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52132474317) de ce digest ne signale **aucun constat HIGH ou CRITICAL**, sur les deux architectures. Le nombre évolue avec les bases de vulnérabilités ; le [scan quotidien](https://github.com/TWTCloud/caddy-cloudflare/actions/workflows/scan-published.yml) donne le chiffre courant.
+Le scan du 29 décembre 2026 n’a relevé **aucun constat HIGH ou CRITICAL** pour cette empreinte sur les deux architectures. Le nombre peut évoluer avec les bases de vulnérabilités. [Résultats du scan](https://github.com/TWTCloud/caddy-cloudflare/actions/runs/52525627121) · [Scans quotidiens](https://github.com/TWTCloud/caddy-cloudflare/actions/workflows/scan-published.yml)
 
 ## Maintenance
 
